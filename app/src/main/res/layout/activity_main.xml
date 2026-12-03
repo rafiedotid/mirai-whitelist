@@ -126,9 +126,17 @@
                 android:textStyle="bold"/>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/whitelist_important"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:enabled="false"
+                android:text="@string/whitelist_important"/>
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/whitelist_all"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
+                android:layout_marginTop="6dp"
                 android:enabled="false"
                 android:text="@string/whitelist_all"/>
 

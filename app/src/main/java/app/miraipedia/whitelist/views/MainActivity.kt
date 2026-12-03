@@ -105,6 +105,18 @@ class MainActivity : AppCompatActivity() {
                 """dumpsys deviceidle whitelist | grep -E 'id.dana|com.shopeepay.id|id.co.bankbkemobile.digitalbank|com.google.android.gms'"""
             )
         }
+        binding.whitelistImportant.setOnClickListener {
+            sendWhitelistCommands(
+                "dumpsys deviceidle whitelist +com.google.android.gms",
+                "dumpsys deviceidle whitelist +com.google.android.gsf",
+                "dumpsys deviceidle whitelist +id.dana",
+                "dumpsys deviceidle whitelist +com.shopeepay.id",
+                "dumpsys deviceidle whitelist +id.co.bankbkemobile.digitalbank",
+                "dumpsys deviceidle whitelist +com.karuhundeveloper.notification",
+                "echo '=== Cek 6 aplikasi penting ==='",
+                """dumpsys deviceidle whitelist | grep -E 'com.google.android.gms|com.google.android.gsf|id.dana|com.shopeepay.id|id.co.bankbkemobile.digitalbank|com.karuhundeveloper.notification'"""
+            )
+        }
         binding.whitelistDana.setOnClickListener {
             sendWhitelistCommands(
                 "dumpsys deviceidle whitelist +id.dana",
@@ -174,6 +186,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setWhitelistEnabled(enabled: Boolean) {
         binding.whitelistAll.isEnabled = enabled
+        binding.whitelistImportant.isEnabled = enabled
         binding.whitelistDana.isEnabled = enabled
         binding.whitelistShopeepay.isEnabled = enabled
         binding.whitelistSeabank.isEnabled = enabled
