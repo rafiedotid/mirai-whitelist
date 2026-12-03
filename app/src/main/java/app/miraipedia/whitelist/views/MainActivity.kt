@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.whitelistAll.setOnClickListener {
             sendWhitelistCommands(
-                """pm list packages -3 | cut -d: -f2 | while read p; do dumpsys deviceidle whitelist +$p; done""",
+                """pm list packages -3 | cut -d: -f2 | while read p; do dumpsys deviceidle whitelist +${'$'}p; done""",
                 "dumpsys deviceidle whitelist +com.google.android.gms",
                 "dumpsys deviceidle whitelist +com.google.android.gsf",
                 "echo '=== Cek 4 aplikasi penting ==='",
@@ -108,7 +108,7 @@ class MainActivity : AppCompatActivity() {
                 "dumpsys deviceidle whitelist | grep id.dana"
             )
         }
-        binding.whitelistShopeePay.setOnClickListener {
+        binding.whitelistShopeepay.setOnClickListener {
             sendWhitelistCommands(
                 "dumpsys deviceidle whitelist +com.shopeepay.id",
                 "dumpsys deviceidle whitelist | grep com.shopeepay.id"
@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
         binding.command.isEnabled = ready
         binding.whitelistAll.isEnabled = ready
         binding.whitelistDana.isEnabled = ready
-        binding.whitelistShopeePay.isEnabled = ready
+        binding.whitelistShopeepay.isEnabled = ready
         binding.whitelistSeabank.isEnabled = ready
         binding.whitelistGms.isEnabled = ready
         binding.commandContainer.hint =
