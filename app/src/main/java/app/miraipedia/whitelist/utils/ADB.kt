@@ -23,6 +23,9 @@ class ADB(private val context: Context) {
         const val MAX_OUTPUT_BUFFER_SIZE = 1024 * 16
         const val OUTPUT_BUFFER_DELAY_MS = 100L
 
+        /** SharedPreferences key for the last working manual-connect address. */
+        const val MANUAL_ADDRESS_KEY = "manual_address"
+
         @SuppressLint("StaticFieldLeak")
         @Volatile
         private var instance: ADB? = null
@@ -49,6 +52,21 @@ class ADB(private val context: Context) {
      */
     private val _closed = MutableLiveData(false)
     val closed: LiveData<Boolean> = _closed
+
+    /**
+     * True only when the current shell is a real ADB shell (commands run as
+     * the ADB shell user, so dumpsys works). False for the local fallback
+     * shell, where whitelist commands always fail with Permission Denial.
+     */
+    private val _adbConnected = MutableLiveData(false)
+    val adbConnected: LiveData<Boolean> = _adbConnected
+
+    /** Last address that connected successfully via manual connect (host:port). */
+    private var manualAddress: String? = null
+
+    /** True while a manual connect is in progress (death-watch must not reset). */
+    @Volatile
+    private var manualConnecting = false
 
     /**
      * Where shell output is stored
@@ -267,19 +285,114 @@ class ADB(private val context: Context) {
         }
 
         if (autoShell)
-            sendToShellProcess("echo 'Entered adb shell'")
-        else
-            sendToShellProcess("echo 'Entered non-adb shell'")
+            sendToShellProcess("echo 'ADB terhubung — siap whitelist'")
+        else {
+            sendToShellProcess("echo 'PERINGATAN: shell lokal saja, bukan ADB.'")
+            sendToShellProcess("echo 'Perintah whitelist TIDAK akan bekerja. Hubungkan ADB dulu (Koneksi manual).'")
+        }
 
         val startupCommand =
-            sharedPrefs.getString(context.getString(R.string.startup_command_key), "echo 'Success! ※\\(^o^)/※'")!!
+            sharedPrefs.getString(context.getString(R.string.startup_command_key), "")!!
         if (startupCommand.isNotEmpty())
             sendToShellProcess(startupCommand)
 
+        _adbConnected.postValue(autoShell)
         _running.postValue(true)
         tryingToPair = false
 
         return true
+    }
+
+    /**
+     * Normalize a user-typed address: "192.168.1.7:37991" stays as-is,
+     * a bare port number ("37991") means localhost:port. Returns null
+     * when the input does not look like either.
+     */
+    private fun normalizeAddress(raw: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        if (trimmed.matches(Regex("^\\d{2,5}$"))) return "localhost:$trimmed"
+        if (trimmed.matches(Regex("^[A-Za-z0-9._-]+:\\d{2,5}$"))) return trimmed
+        return null
+    }
+
+    /**
+     * Connect directly to an ADB daemon at [address] ("host:port" or just
+     * "port"), bypassing mDNS auto-discovery. Must be called from a
+     * background thread. Returns true if a real ADB shell was started.
+     * If a local fallback shell is running, it is replaced by the ADB shell.
+     * The address is the CONNECTION address from the main Wireless
+     * debugging screen (e.g. 192.168.1.7:37991), NOT the pairing port.
+     */
+    fun connectManual(address: String): Boolean {
+        val normalized = normalizeAddress(address)
+        if (normalized == null) {
+            debug("Alamat tidak valid: \"$address\" (contoh: 192.168.1.7:37991)")
+            return false
+        }
+
+        if (_adbConnected.value == true && _running.value == true) {
+            debug("ADB sudah terhubung.")
+            return true
+        }
+
+        manualConnecting = true
+        tryingToPair = true
+        try {
+            debug("Menghubungkan manual ke $normalized ...")
+            debug("(Alamat IP & Port dari layar utama Debugging nirkabel, bukan port pairing.)")
+
+            // Stop the local fallback shell first, if one is running.
+            try {
+                shellProcess?.destroyForcibly()
+            } catch (_: Exception) {
+            }
+            shellProcess = null
+            _running.postValue(false)
+            _adbConnected.postValue(false)
+
+            adb(false, listOf("start-server")).waitFor(1, TimeUnit.MINUTES)
+
+            val connectProcess = adb(false, listOf("connect", normalized))
+            if (!connectProcess.waitFor(30, TimeUnit.SECONDS)) {
+                connectProcess.destroyForcibly()
+                debug("Timeout saat connect ke $normalized.")
+                return false
+            }
+            val connectOutput =
+                BufferedReader(connectProcess.inputStream.reader()).readText().trim()
+            if (connectOutput.isNotEmpty())
+                debug(connectOutput)
+
+            if (!connectOutput.contains("connected", ignoreCase = true)) {
+                debug("Gagal terhubung ke $normalized.")
+                debug("Pastikan Debugging nirkabel aktif dan alamatnya masih sama (port bisa berubah).")
+                return false
+            }
+
+            val deviceList = getDevices()
+            Log.d("DEVICES", "Devices after manual connect: $deviceList")
+            val serial = deviceList.firstOrNull { it == normalized }
+                ?: deviceList.firstOrNull { it.contains("localhost") }
+                ?: deviceList.firstOrNull()
+            if (serial == null) {
+                debug("Perangkat tidak ditemukan setelah connect.")
+                return false
+            }
+
+            shellProcess = adb(true, listOf("-s", serial, "shell"))
+            sendToShellProcess("alias adb=\"$adbPath\"")
+            sendToShellProcess("echo 'ADB terhubung — siap whitelist'")
+            manualAddress = normalized
+            sharedPrefs.edit().putString(MANUAL_ADDRESS_KEY, normalized).apply()
+            _adbConnected.postValue(true)
+            _running.postValue(true)
+            debug("ADB terhubung ke $normalized")
+            return true
+        } finally {
+            manualConnecting = false
+            tryingToPair = false
+        }
     }
 
     private fun isWirelessDebuggingEnabled() =
@@ -370,15 +483,37 @@ class ADB(private val context: Context) {
     fun waitForDeathAndReset() {
         while (true) {
             /* Do not falsely claim the shell is dead if we haven't even initialized it yet */
-            if (tryingToPair) continue
+            if (tryingToPair || manualConnecting) {
+                Thread.sleep(500)
+                continue
+            }
 
-            shellProcess?.waitFor()
+            val proc = shellProcess ?: run {
+                Thread.sleep(1_000)
+                continue
+            }
+
+            proc.waitFor()
+
+            // Shell was replaced (e.g. by a manual connect) — just watch the new one.
+            if (shellProcess !== proc) continue
+            // A manual connect is in progress — let it finish.
+            if (manualConnecting) continue
+
             _running.postValue(false)
+            _adbConnected.postValue(false)
             debug("Shell is dead, resetting...")
             adb(false, listOf("kill-server")).waitFor()
 
             Thread.sleep(3_000)
-            initServer()
+            if (manualAddress != null) {
+                if (!connectManual(manualAddress!!)) {
+                    Thread.sleep(3_000)
+                    initServer()
+                }
+            } else {
+                initServer()
+            }
         }
     }
 

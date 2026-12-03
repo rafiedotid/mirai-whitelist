@@ -55,7 +55,7 @@ class MainActivityViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch(Dispatchers.IO) {
             val success = adb.initServer()
             if (success) {
-                startShellDeathThread()
+                startDeathWatch()
                 _viewModelHasStartedADB.postValue(true)
             }
             callback?.invoke(success)
@@ -104,6 +104,14 @@ class MainActivityViewModel(application: Application) : AndroidViewModel(applica
     /**
      * Start a death listener to restart the shell once it dies
      */
+    private var deathWatchStarted = false
+
+    fun startDeathWatch() {
+        if (deathWatchStarted) return
+        deathWatchStarted = true
+        startShellDeathThread()
+    }
+
     private fun startShellDeathThread() {
         viewModelScope.launch(Dispatchers.IO) {
             adb.waitForDeathAndReset()

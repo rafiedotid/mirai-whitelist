@@ -6,7 +6,15 @@
     <string name="whitelist_dana">DANA</string>
     <string name="whitelist_shopeepay">ShopeePay</string>
     <string name="whitelist_seabank">SeaBank</string>
-    <string name="whitelist_gms">Play Services</string>
+    <string name="whitelist_gms">PLAY SVC</string>
+
+    <string name="manual_title">Koneksi manual</string>
+    <string name="manual_hint">Kalau auto-discovery gagal: isi IP &amp; Port dari layar utama Debugging nirkabel (bukan port pairing). Contoh: 192.168.1.7:37991</string>
+    <string name="manual_address_hint">192.168.1.7:37991</string>
+    <string name="manual_connect">Hubungkan</string>
+    <string name="status_adb_connected">● ADB terhubung — whitelist bisa jalan</string>
+    <string name="status_local_shell">● Shell lokal saja — whitelist TIDAK akan bekerja, hubungkan ADB dulu</string>
+    <string name="status_waiting">● Menunggu koneksi ADB…</string>
 
     <string name="command_hint">Shell command</string>
     <string name="command_hint_waiting">Waiting for connection…</string>

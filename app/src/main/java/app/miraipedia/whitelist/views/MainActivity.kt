@@ -1,6 +1,7 @@
 package app.miraipedia.whitelist.views
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.*
@@ -23,12 +24,14 @@ import androidx.preference.PreferenceManager
 import app.miraipedia.whitelist.BuildConfig
 import app.miraipedia.whitelist.R
 import app.miraipedia.whitelist.databinding.ActivityMainBinding
+import app.miraipedia.whitelist.utils.ADB
 import app.miraipedia.whitelist.viewmodels.MainActivityViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.system.exitProcess
 
 class MainActivity : AppCompatActivity() {
@@ -126,6 +129,30 @@ class MainActivity : AppCompatActivity() {
                 "dumpsys deviceidle whitelist | grep com.google.android.gms"
             )
         }
+
+        // Manual connect: direct ADB connect to a user-typed IP:port,
+        // bypassing mDNS auto-discovery.
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        binding.manualAddress.setText(prefs.getString(ADB.MANUAL_ADDRESS_KEY, ""))
+        binding.manualConnect.setOnClickListener {
+            val raw = binding.manualAddress.text.toString()
+            if (raw.isBlank()) {
+                Snackbar.make(
+                    binding.output,
+                    getString(R.string.manual_address_hint),
+                    Snackbar.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+            binding.manualConnect.isEnabled = false
+            lifecycleScope.launch(Dispatchers.IO) {
+                val ok = viewModel.adb.connectManual(raw)
+                withContext(Dispatchers.Main) {
+                    binding.manualConnect.isEnabled = true
+                    if (ok) viewModel.startDeathWatch()
+                }
+            }
+        }
     }
 
     private fun sendWhitelistCommands(vararg commands: String) {
@@ -145,16 +172,46 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setWhitelistEnabled(enabled: Boolean) {
+        binding.whitelistAll.isEnabled = enabled
+        binding.whitelistDana.isEnabled = enabled
+        binding.whitelistShopeepay.isEnabled = enabled
+        binding.whitelistSeabank.isEnabled = enabled
+        binding.whitelistGms.isEnabled = enabled
+    }
+
+    /**
+     * Honest connection state: whitelist buttons only work with a real ADB
+     * shell. A local fallback shell can run harmless commands, but every
+     * dumpsys call fails with Permission Denial — so the buttons stay off.
+     */
+    private fun updateAdbStatus(adbConnected: Boolean, running: Boolean) {
+        when {
+            adbConnected -> {
+                binding.adbStatus.text = getString(R.string.status_adb_connected)
+                binding.adbStatus.setTextColor(Color.parseColor("#4CAF50"))
+                setWhitelistEnabled(true)
+            }
+            running -> {
+                binding.adbStatus.text = getString(R.string.status_local_shell)
+                binding.adbStatus.setTextColor(Color.parseColor("#FF5252"))
+                setWhitelistEnabled(false)
+            }
+            else -> {
+                binding.adbStatus.text = getString(R.string.status_waiting)
+                binding.adbStatus.setTextColor(Color.parseColor("#9E9E9E"))
+                setWhitelistEnabled(false)
+            }
+        }
+    }
+
     private fun setReadyForInput(ready: Boolean) {
         binding.command.isEnabled = ready
-        binding.whitelistAll.isEnabled = ready
-        binding.whitelistDana.isEnabled = ready
-        binding.whitelistShopeepay.isEnabled = ready
-        binding.whitelistSeabank.isEnabled = ready
-        binding.whitelistGms.isEnabled = ready
         binding.commandContainer.hint =
             if (ready) getString(R.string.command_hint) else getString(R.string.command_hint_waiting)
         binding.progress.visibility = if (ready) View.INVISIBLE else View.VISIBLE
+        // Whitelist buttons are gated by a real ADB connection, not just any shell.
+        updateAdbStatus(viewModel.adb.adbConnected.value == true, ready)
     }
 
     private fun setupDataListeners() {
@@ -182,6 +239,11 @@ class MainActivity : AppCompatActivity() {
         /* Prepare progress bar, pairing latch, and script executing */
         viewModel.adb.running.observe(this) { started ->
             setReadyForInput(started == true)
+        }
+
+        /* Honest ADB state: real ADB shell vs local fallback shell */
+        viewModel.adb.adbConnected.observe(this) { connected ->
+            updateAdbStatus(connected == true, viewModel.adb.running.value == true)
         }
     }
 
