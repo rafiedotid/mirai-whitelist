@@ -1,53 +1,74 @@
-# Mirai Whitelist (based on LADB)
+# Mirai Whitelist (berbasis LADB)
 
-> Custom build of [LADB by tytydraco](https://github.com/tytydraco/LADB) (BSD 3-clause,
-> see `LICENSE`) for personal use. Original LADB code and credit remain with Tyler Nijmeh.
-> This build is NOT for the Google Play Store (per the LADB license).
+> Build kustom dari [LADB oleh tytydraco](https://github.com/tytydraco/LADB) (lisensi BSD 3-clause,
+> lihat `LICENSE`) untuk pemakaian pribadi. Kode asli LADB dan kredit tetap milik Tyler Nijmeh.
+> Build ini BUKAN untuk Google Play Store (sesuai lisensi LADB).
 
-Changes vs upstream LADB:
-- App renamed to "Mirai Whitelist", applicationId `app.miraipedia.whitelist`
-- One-tap "Whitelist Semua" button: whitelists all installed apps from Android Doze
-  (`dumpsys deviceidle whitelist`) plus Google Play Services, then verifies the
-  4 key apps (DANA, ShopeePay, SeaBank, Google Play Services)
-- Individual quick buttons for DANA, ShopeePay, SeaBank, and Google Play Services
-- Indonesian labels
+## Kenapa aplikasi ini dibuat?
+
+Notifikasi DANA, ShopeePay, SeaBank, dan aplikasi lain sering telat atau tidak masuk saat layar HP
+mati. Penyebabnya adalah Doze Android yang menahan push FCM lewat Google Play Services saat HP
+tidak dipakai. Aplikasi ini menambahkan aplikasi-aplikasi penting ke daftar putih (whitelist) Doze,
+supaya notifikasi langsung masuk walau layar mati.
+
+Catatan penting: whitelist tersimpan di **sistem Android**, bukan di aplikasi ini. Menghapus aplikasi
+ini tidak menghapus whitelist — hanya perintah `dumpsys deviceidle whitelist -<paket>` atau reset
+pabrik yang menghapusnya.
+
+## Perubahan dibanding LADB asli
+
+- Nama aplikasi "Mirai Whitelist", applicationId `app.miraipedia.whitelist`
+- Tombol "Whitelist Semua": me-whitelist semua aplikasi terpasang dari Doze Android
+  (`dumpsys deviceidle whitelist`) plus Google Play Services, lalu memverifikasi 4 aplikasi
+  penting (DANA, ShopeePay, SeaBank, Google Play Services)
+- Tombol "Hanya Yang Penting": hanya me-whitelist 6 paket penting — Google Play Services
+  (`com.google.android.gms`), Google Services Framework (`com.google.android.gsf`), DANA
+  (`id.dana`), ShopeePay (`com.shopeepay.id`), SeaBank (`id.co.bankbkemobile.digitalbank`),
+  dan Mirai Forwarder (`com.karuhundeveloper.notification`)
+- Tombol cepat per aplikasi untuk DANA, ShopeePay, SeaBank, dan Google Play Services
+- Koneksi manual IP:port (kalau pairing otomatis gagal menemukan port ADB)
+- Status koneksi ADB yang jujur: tombol whitelist nonaktif kalau belum terhubung ke shell ADB asli
+- Semua label berbahasa Indonesia
 
 # LADB
 
-A local ADB shell for Android!
+Shell ADB lokal untuk Android!
 
-# How does it work?
+# Cara kerjanya
 
-LADB bundles an ADB server within the app libraries. Normally, this server cannot connect to the local device because it
-requires an active USB connection. However, Android's Wireless ADB Debugging feature allows the server and the client to
-speak to each other locally.
+LADB menyertakan server ADB di dalam library aplikasi. Normalnya, server ini tidak bisa terhubung ke
+perangkat sendiri karena butuh koneksi USB aktif. Namun, fitur Wireless Debugging di Android
+memungkinkan server dan klien saling berbicara secara lokal.
 
-# Initial Setup
+# Persiapan awal
 
-Use split-screen more or a pop-out window with LADB and Settings at the same time. This is because Android will
-invalidate the pairing information if the dialog gets dismissed. Add a Wireless Debugging connection, and copy the
-pairing code and port into LADB. Keep both windows open until the Settings dialog dismisses itself.
+Gunakan layar belah (split-screen) atau jendela pop-out untuk membuka LADB dan Pengaturan secara
+bersamaan. Ini karena Android akan membatalkan informasi pairing kalau dialognya ditutup. Tambahkan
+koneksi Wireless Debugging, lalu salin kode pairing dan port ke LADB. Biarkan kedua jendela tetap
+terbuka sampai dialog Pengaturan menutup sendiri.
 
-# Issues
+# Masalah
 
-LADB is sadly incompatible with Shizuku at the current moment. That means that if you have Shiuzuku installed, LADB will
-usually fail to connect properly. You must uninstall it and reboot to use LADB.
+Sayangnya LADB saat ini tidak kompatibel dengan Shizuku. Artinya, kalau Shizuku terpasang, LADB
+biasanya gagal terhubung dengan benar. Kamu harus menghapus Shizuku dan me-reboot HP untuk memakai
+LADB.
 
-# Troubleshooting
+# Pemecahan masalah
 
-Most errors can be fixed by clearing the app data for LADB, removing all Wireless Debugging connections from Settings,
-and rebooting.
+Sebagian besar error bisa diperbaiki dengan menghapus data aplikasi LADB, menghapus semua koneksi
+Wireless Debugging dari Pengaturan, lalu me-reboot HP.
 
-# License
+# Lisensi
 
-The license is mostly permissive other than it does not allow unofficial builds to be released to the Google Play Store.
+Lisensinya sebagian besar permisif, hanya saja tidak mengizinkan build tidak resmi dirilis ke
+Google Play Store.
 
-# Support
+# Dukungan
 
-Still confused? Email me at tylernij+LADB@gmail.com.
+Masih bingung? Kirim email ke tylernij+LADB@gmail.com.
 
-We also have a Telegram server here: https://t.me/ladb_support.
+Kami juga punya server Telegram di sini: https://t.me/ladb_support.
 
-# Privacy Policy
+# Kebijakan privasi
 
-LADB does not send any device data outside the app. Your data is not collected or processed.
+LADB tidak mengirim data perangkat apa pun ke luar aplikasi. Datamu tidak dikumpulkan atau diproses.
