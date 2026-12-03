@@ -1,5 +1,12 @@
 <resources>
-    <string name="app_name">LADB</string>
+    <string name="app_name">Mirai Whitelist</string>
+
+    <string name="whitelist_title">Whitelist Doze — biar notif nggak telat pas layar mati</string>
+    <string name="whitelist_all">Whitelist Semua</string>
+    <string name="whitelist_dana">DANA</string>
+    <string name="whitelist_shopeepay">ShopeePay</string>
+    <string name="whitelist_seabank">SeaBank</string>
+    <string name="whitelist_gms">Play Services</string>
 
     <string name="command_hint">Shell command</string>
     <string name="command_hint_waiting">Waiting for connection…</string>
@@ -35,7 +42,7 @@
     <string name="code_hint">Pairing code</string>
 
     <string name="pair_title">Pairing information</string>
-    <string name="pair_message">You must connect this device to LADB using a pairing code from the \"Wireless
+    <string name="pair_message">You must connect this device to Mirai Whitelist using a pairing code from the \"Wireless
         debugging\" page in the Developer Settings page. If you have not done this before, click \"Help\" for a
         tutorial.
     </string>
@@ -75,12 +82,12 @@
     <string name="error_waiting_title">Stuck on \"Waiting\"</string>
     <string name="error_waiting_summary">Either you entered the pairing information incorrectly, or your device is not
         being detected. First, ensure that Wireless Debugging is actually enabled. If that does not work, Try the
-        \"Factory reset\" setting in LADB to try pairing again.
+        \"Factory reset\" setting in Mirai Whitelist to try pairing again.
     </string>
 
     <string name="error_no_wireless_debugging_title">No \"Wireless Debugging\" toggle</string>
     <string name="error_no_wireless_debugging_summary">Your device does not natively support Wireless Debugging, which
-        is required by LADB. Alternatively, you can use a PC to enable this feature, even on unsupported devices. It
+        is required by Mirai Whitelist. Alternatively, you can use a PC to enable this feature, even on unsupported devices. It
         will last until the next reboot. Connect the device to a PC and type: adb tcpip 5555
     </string>
 

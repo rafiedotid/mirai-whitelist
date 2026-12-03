@@ -1,4 +1,4 @@
-package com.draco.ladb.recyclers
+package app.miraipedia.whitelist.recyclers
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -9,7 +9,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
-import com.draco.ladb.R
+import app.miraipedia.whitelist.R
 
 class BookmarksRecyclerAdapter(context: Context) : RecyclerView.Adapter<BookmarksRecyclerAdapter.ViewHolder>() {
     private val list = sortedSetOf<String>()

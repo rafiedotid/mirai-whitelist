@@ -1,11 +1,11 @@
-package com.draco.ladb.services
+package app.miraipedia.whitelist.services
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.TileService
-import com.draco.ladb.views.MainActivity
+import app.miraipedia.whitelist.views.MainActivity
 
 class QSTile : TileService() {
     @SuppressLint("StartActivityAndCollapseDeprecated")

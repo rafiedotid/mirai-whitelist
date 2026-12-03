@@ -1,3 +1,17 @@
+# Mirai Whitelist (based on LADB)
+
+> Custom build of [LADB by tytydraco](https://github.com/tytydraco/LADB) (BSD 3-clause,
+> see `LICENSE`) for personal use. Original LADB code and credit remain with Tyler Nijmeh.
+> This build is NOT for the Google Play Store (per the LADB license).
+
+Changes vs upstream LADB:
+- App renamed to "Mirai Whitelist", applicationId `app.miraipedia.whitelist`
+- One-tap "Whitelist Semua" button: whitelists all installed apps from Android Doze
+  (`dumpsys deviceidle whitelist`) plus Google Play Services, then verifies the
+  4 key apps (DANA, ShopeePay, SeaBank, Google Play Services)
+- Individual quick buttons for DANA, ShopeePay, SeaBank, and Google Play Services
+- Indonesian labels
+
 # LADB
 
 A local ADB shell for Android!

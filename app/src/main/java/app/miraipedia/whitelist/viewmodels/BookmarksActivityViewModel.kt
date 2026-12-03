@@ -1,4 +1,4 @@
-package com.draco.ladb.viewmodels
+package app.miraipedia.whitelist.viewmodels
 
 import android.app.Application
 import android.content.Context
@@ -7,8 +7,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.AndroidViewModel
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.draco.ladb.R
-import com.draco.ladb.recyclers.BookmarksRecyclerAdapter
+import app.miraipedia.whitelist.R
+import app.miraipedia.whitelist.recyclers.BookmarksRecyclerAdapter
 
 class BookmarksActivityViewModel(application: Application): AndroidViewModel(application) {
     val recyclerAdapter = BookmarksRecyclerAdapter(application.applicationContext)

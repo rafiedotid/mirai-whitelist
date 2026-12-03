@@ -1,4 +1,4 @@
-package com.draco.ladb.views
+package app.miraipedia.whitelist.views
 
 import android.os.Bundle
 import android.view.ViewGroup
@@ -8,9 +8,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
-import com.draco.ladb.R
-import com.draco.ladb.databinding.ActivityHelpBinding
-import com.draco.ladb.fragments.HelpPreferenceFragment
+import app.miraipedia.whitelist.R
+import app.miraipedia.whitelist.databinding.ActivityHelpBinding
+import app.miraipedia.whitelist.fragments.HelpPreferenceFragment
 
 class HelpActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHelpBinding

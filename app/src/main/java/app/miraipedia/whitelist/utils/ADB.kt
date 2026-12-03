@@ -1,4 +1,4 @@
-package com.draco.ladb.utils
+package app.miraipedia.whitelist.utils
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -10,8 +10,8 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
-import com.draco.ladb.BuildConfig
-import com.draco.ladb.R
+import app.miraipedia.whitelist.BuildConfig
+import app.miraipedia.whitelist.R
 import java.io.BufferedReader
 import java.io.File
 import java.io.PrintStream
@@ -200,7 +200,7 @@ class ADB(private val context: Context) {
                 adb(false, listOf("wait-for-device")).waitFor(1, TimeUnit.MINUTES)
 
             if (!waitProcess) {
-                debug("Your device didn't connect to LADB")
+                debug("Your device didn't connect to Mirai Whitelist")
                 debug("If a reboot doesn't work, please contact support")
 
                 if (isMobileDataAlwaysOnEnabled()) {

@@ -1,4 +1,4 @@
-package com.draco.ladb.views
+package app.miraipedia.whitelist.views
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,9 +12,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
-import com.draco.ladb.R
-import com.draco.ladb.databinding.ActivityBookmarksBinding
-import com.draco.ladb.viewmodels.BookmarksActivityViewModel
+import app.miraipedia.whitelist.R
+import app.miraipedia.whitelist.databinding.ActivityBookmarksBinding
+import app.miraipedia.whitelist.viewmodels.BookmarksActivityViewModel
 
 class BookmarksActivity : AppCompatActivity() {
     private val viewModel: BookmarksActivityViewModel by viewModels()

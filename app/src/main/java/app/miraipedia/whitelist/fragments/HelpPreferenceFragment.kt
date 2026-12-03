@@ -1,4 +1,4 @@
-package com.draco.ladb.fragments
+package app.miraipedia.whitelist.fragments
 
 import android.content.Context
 import android.content.Intent
@@ -6,9 +6,9 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.edit
 import androidx.preference.*
-import com.draco.ladb.R
-import com.draco.ladb.utils.ADB
-import com.draco.ladb.views.MainActivity
+import app.miraipedia.whitelist.R
+import app.miraipedia.whitelist.utils.ADB
+import app.miraipedia.whitelist.views.MainActivity
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar

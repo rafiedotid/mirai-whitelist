@@ -1,4 +1,4 @@
-package com.draco.ladb.views
+package app.miraipedia.whitelist.views
 
 import android.content.Intent
 import android.net.Uri
@@ -20,10 +20,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import com.draco.ladb.BuildConfig
-import com.draco.ladb.R
-import com.draco.ladb.databinding.ActivityMainBinding
-import com.draco.ladb.viewmodels.MainActivityViewModel
+import app.miraipedia.whitelist.BuildConfig
+import app.miraipedia.whitelist.R
+import app.miraipedia.whitelist.databinding.ActivityMainBinding
+import app.miraipedia.whitelist.viewmodels.MainActivityViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
@@ -92,6 +92,48 @@ class MainActivity : AppCompatActivity() {
                 return@setOnEditorActionListener false
             }
         }
+
+        binding.whitelistAll.setOnClickListener {
+            sendWhitelistCommands(
+                """pm list packages -3 | cut -d: -f2 | while read p; do dumpsys deviceidle whitelist +$p; done""",
+                "dumpsys deviceidle whitelist +com.google.android.gms",
+                "dumpsys deviceidle whitelist +com.google.android.gsf",
+                "echo '=== Cek 4 aplikasi penting ==='",
+                """dumpsys deviceidle whitelist | grep -E 'id.dana|com.shopeepay.id|id.co.bankbkemobile.digitalbank|com.google.android.gms'"""
+            )
+        }
+        binding.whitelistDana.setOnClickListener {
+            sendWhitelistCommands(
+                "dumpsys deviceidle whitelist +id.dana",
+                "dumpsys deviceidle whitelist | grep id.dana"
+            )
+        }
+        binding.whitelistShopeePay.setOnClickListener {
+            sendWhitelistCommands(
+                "dumpsys deviceidle whitelist +com.shopeepay.id",
+                "dumpsys deviceidle whitelist | grep com.shopeepay.id"
+            )
+        }
+        binding.whitelistSeabank.setOnClickListener {
+            sendWhitelistCommands(
+                "dumpsys deviceidle whitelist +id.co.bankbkemobile.digitalbank",
+                "dumpsys deviceidle whitelist | grep id.co.bankbkemobile.digitalbank"
+            )
+        }
+        binding.whitelistGms.setOnClickListener {
+            sendWhitelistCommands(
+                "dumpsys deviceidle whitelist +com.google.android.gms",
+                "dumpsys deviceidle whitelist | grep com.google.android.gms"
+            )
+        }
+    }
+
+    private fun sendWhitelistCommands(vararg commands: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            for (command in commands) {
+                viewModel.adb.sendToShellProcess(command)
+            }
+        }
     }
 
     private fun sendCommandToADB() {
@@ -105,6 +147,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun setReadyForInput(ready: Boolean) {
         binding.command.isEnabled = ready
+        binding.whitelistAll.isEnabled = ready
+        binding.whitelistDana.isEnabled = ready
+        binding.whitelistShopeePay.isEnabled = ready
+        binding.whitelistSeabank.isEnabled = ready
+        binding.whitelistGms.isEnabled = ready
         binding.commandContainer.hint =
             if (ready) getString(R.string.command_hint) else getString(R.string.command_hint_waiting)
         binding.progress.visibility = if (ready) View.INVISIBLE else View.VISIBLE

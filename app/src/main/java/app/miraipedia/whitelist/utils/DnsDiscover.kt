@@ -1,4 +1,4 @@
-package com.draco.ladb.utils
+package app.miraipedia.whitelist.utils
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -6,7 +6,7 @@ import android.net.NetworkCapabilities
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.util.Log
-import com.draco.ladb.utils.DnsDiscover.Companion.adbPort
+import app.miraipedia.whitelist.utils.DnsDiscover.Companion.adbPort
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.text.SimpleDateFormat

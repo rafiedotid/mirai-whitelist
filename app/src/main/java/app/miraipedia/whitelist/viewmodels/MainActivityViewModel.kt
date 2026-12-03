@@ -1,4 +1,4 @@
-package com.draco.ladb.viewmodels
+package app.miraipedia.whitelist.viewmodels
 
 import android.app.Activity
 import android.app.Application
@@ -11,10 +11,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
-import com.draco.ladb.BuildConfig
-import com.draco.ladb.R
-import com.draco.ladb.utils.ADB
-import com.draco.ladb.utils.DnsDiscover
+import app.miraipedia.whitelist.BuildConfig
+import app.miraipedia.whitelist.R
+import app.miraipedia.whitelist.utils.ADB
+import app.miraipedia.whitelist.utils.DnsDiscover
 import com.github.javiersantos.piracychecker.PiracyChecker
 import com.github.javiersantos.piracychecker.piracyChecker
 import kotlinx.coroutines.Dispatchers
